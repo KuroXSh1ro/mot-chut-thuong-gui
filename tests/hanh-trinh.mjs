@@ -153,6 +153,15 @@ async function khac() {
     await p.click('#mo-tieng'); kt('bật nhạc lại được', (await p.getAttribute('#nhac', 'aria-pressed')) === 'true');
     await ctx.close();
   }
+  { // Máy báo giảm chuyển động mà vẫn muốn xem đủ
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const { p } = await mo(ctx, URL_ + '#Lan');
+    kt('máy giảm chuyển động: có nút xem đủ hiệu ứng', await p.isVisible('#hieu-ung')); await p.screenshot({ path: 'test-results/hieu-ung.png' });
+    await Promise.all([p.waitForNavigation(), p.click('#hieu-ung')]); kt('bấm xong vẫn giữ tên người nhận', (await p.textContent('#pb-den')) === 'Gửi Lan');
+    await p.click('#phong-bi'); await p.waitForTimeout(400); const n = await p.evaluate(() => document.getAnimations().length); await p.waitForSelector('#cuon[aria-pressed=true]', { timeout: 9000 }).catch(() => {});
+    await p.waitForTimeout(2500); kt('xem đủ hiệu ứng: chữ viết dần và thư tự cuộn', (await p.getAttribute('#cuon', 'aria-pressed')) === 'true' && (await p.evaluate(() => document.getAnimations().length)) > 0, String(n));
+    await ctx.close();
+    const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } }); const { p: q } = await mo(c2); kt('máy bình thường: không hiện nút hiệu ứng', !(await q.isVisible('#hieu-ung'))); await c2.close();
+  }
   { // Tiếp cận
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', bypassCSP: true }); const { p } = await mo(ctx);
     const soi = async (n) => { await p.evaluate(axe); const v = await p.evaluate(async () => (await window.axe.run()).violations.map((x) => `${x.id}: ${x.nodes.map((k) => k.target).slice(0, 3)}`)); kt(`axe ${n}`, v.length === 0, v.join(' | ')); };

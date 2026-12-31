@@ -6,7 +6,11 @@ import { taoTuCuon, type Kieu, type Nhip } from './tu-cuon.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Máy báo giảm chuyển động thì thư chạy bản tĩnh, trừ khi người đọc tự bấm xem đủ hiệu ứng (nhớ cho lần sau). */
+const mayGiam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nho = (v?: string) => { try { if (v !== undefined) localStorage.setItem('hieu-ung', v); return localStorage.getItem('hieu-ung'); } catch { return null; } };
+const calm = mayGiam && nho() !== 'du';
+root.classList.toggle('du-hieu-ung', mayGiam && !calm);
 const doi = (ms: number) => new Promise<void>((r) => setTimeout(r, calm ? 0 : ms));
 
 function el(tag: string, cls = '', ...con: (Node | string)[]): HTMLElement {
@@ -411,6 +415,16 @@ pb.addEventListener('click', async (e) => {
   theoCuon();
 });
 addEventListener('hashchange', () => location.reload());
+
+if (mayGiam) {
+  const n = $('hieu-ung'), doi2 = calm ? 'du' : 'giam';
+  n.hidden = false;
+  n.textContent = calm ? 'Xem đủ hiệu ứng' : 'Giảm chuyển động';
+  if (calm) $('goi-y').textContent = 'Máy bạn đang để chế độ giảm chuyển động';
+  // Trình duyệt chặn lưu trữ thì không nhớ được lựa chọn, nút cũng vô dụng.
+  if (nho(nho() ?? 'giam') === null) n.hidden = true;
+  n.addEventListener('click', () => { nho(doi2); location.reload(); });
+}
 
 /* ---------- Nhạc và tiếng hiệu ứng: mặc định bật ---------- */
 const nut = $('nhac'), moTieng = $('mo-tieng');
