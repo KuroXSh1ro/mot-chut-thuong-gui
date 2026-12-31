@@ -1,0 +1,20 @@
+{
+  "name": "thu-2027",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4328 --strictPort",
+    "test": "node tests/hanh-trinh.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
+    "lighthouse": "^13.9.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "~5.9",
+    "vite": "^8.4.6"
+  }
+}
